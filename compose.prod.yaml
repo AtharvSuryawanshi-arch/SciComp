@@ -1,0 +1,67 @@
+# Production override. Usage:
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Requires DOMAIN (and production ALLOWED_HOSTS / CSRF_TRUSTED_ORIGINS /
+# SITE_ORIGIN) in .env. Caddy terminates TLS on 80/443 and is the only trusted
+# proxy for X-Forwarded-Proto and X-Forwarded-For.
+name: matrix-prod
+
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: prod
+    environment:
+      DEBUG: "False"
+      DEMO_ENABLED: "False"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: prod
+    environment:
+      DEBUG: "False"
+      DEMO_ENABLED: "False"
+      DJANGO_COOKIE_SECURE: "True"
+      DJANGO_SECURE_SSL_REDIRECT: "True"
+      DJANGO_HSTS_SECONDS: "31536000"
+      TRUST_PROXY_HTTPS: "True"
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: prod
+    ports: !reset []
+    volumes:
+      - ./deploy/nginx/realip.prod.conf:/etc/nginx/snippets/matrix-realip.conf:ro
+
+  edge:
+    image: caddy:2.9-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env for the production TLS edge}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.30.0.10
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

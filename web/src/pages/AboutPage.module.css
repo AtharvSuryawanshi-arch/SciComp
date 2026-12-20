@@ -1,0 +1,71 @@
+.page {
+  max-width: 76ch;
+}
+
+.title {
+  margin-bottom: 12px;
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin-bottom: 32px;
+  color: var(--secondary);
+  font-size: 1.05rem;
+}
+
+.section {
+  margin-bottom: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.section h2 {
+  margin-bottom: 8px;
+  font-size: 1.15rem;
+}
+
+.section p {
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+
+.contact {
+  color: var(--active);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.meta dt {
+  color: var(--secondary);
+}
+
+.meta dd {
+  margin: 0;
+}
+
+@media (max-width: 559px) {
+  .meta {
+    grid-template-columns: 1fr;
+  }
+
+  .meta dd {
+    margin-bottom: 8px;
+  }
+}
+

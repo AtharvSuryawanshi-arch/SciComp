@@ -1,0 +1,18 @@
+{
+  "title": "Why does a heated rod cool down?",
+  "summary": "Follow a cooling rod from a familiar observation to an exact solution of the one-dimensional heat equation.",
+  "tags": [
+    "pde",
+    "python",
+    "heat-transfer"
+  ],
+  "githubUrl": null,
+  "explanationAssisted": true,
+  "coverAlt": "Temperature profiles flattening over time",
+  "bannerAlt": "A family of decaying sine curves on a fixed interval",
+  "retained": {
+    "cover": null,
+    "banner": null,
+    "figures": []
+  }
+}

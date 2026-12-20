@@ -1,0 +1,121 @@
+[
+  {
+    "name": "inline image",
+    "markdown": "## Plot\n\n![Temperature at four times](profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": ["profiles.png"],
+    "hasError": false
+  },
+  {
+    "name": "inline code is ignored",
+    "markdown": "Use `![fake](profiles.png)` in prose.\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  },
+  {
+    "name": "fenced code is ignored",
+    "markdown": "```markdown\n![fake](profiles.png)\n```\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  },
+  {
+    "name": "inline math is ignored",
+    "markdown": "The symbol $![x](profiles.png)$ is math.\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  },
+  {
+    "name": "display math is ignored",
+    "markdown": "$$\n![x](profiles.png)\n$$\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  },
+  {
+    "name": "same figure in two places",
+    "markdown": "![First view](profiles.png)\n\n![Second view](profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": ["profiles.png"],
+    "hasError": false
+  },
+  {
+    "name": "missing figure",
+    "markdown": "![A missing plot](missing.png)\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "remote image is rejected",
+    "markdown": "![Remote plot](https://example.org/plot.png)\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "image title is rejected",
+    "markdown": "![Temperature plot](profiles.png \"a title\")\n",
+    "available": ["profiles.png"],
+    "used": ["profiles.png"],
+    "hasError": true
+  },
+  {
+    "name": "reference-style image is rejected",
+    "markdown": "![Temperature plot][plot]\n\n[plot]: profiles.png\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "raw HTML image is rejected",
+    "markdown": "Evidence:\n\n<img src=\"profiles.png\" alt=\"plot\">\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "empty alt text is rejected",
+    "markdown": "![](profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": ["profiles.png"],
+    "hasError": true
+  },
+  {
+    "name": "path reference is rejected",
+    "markdown": "![Plot](../profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "encoded reference is rejected",
+    "markdown": "![Plot](profiles%2Epng)\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": true
+  },
+  {
+    "name": "escaped image is not an image",
+    "markdown": "\\![Escaped](profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  },
+  {
+    "name": "image with formatting in alt",
+    "markdown": "![**Bold** description](profiles.png)\n",
+    "available": ["profiles.png"],
+    "used": ["profiles.png"],
+    "hasError": false
+  },
+  {
+    "name": "unused figure is flagged separately",
+    "markdown": "No figures here.\n",
+    "available": ["profiles.png"],
+    "used": [],
+    "hasError": false
+  }
+]

@@ -1,0 +1,56 @@
+.block {
+  margin: 22px 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 4px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.label {
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.copy {
+  min-height: var(--touch);
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.copy:hover {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll pre {
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+.scroll code {
+  font-size: inherit !important;
+  white-space: pre;
+}
+

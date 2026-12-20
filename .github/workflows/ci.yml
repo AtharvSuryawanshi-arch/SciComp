@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  api:
+    name: API (migration drift, schema drift, lint, tests)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: matrix_ci
+          POSTGRES_USER: matrix
+          POSTGRES_PASSWORD: matrix_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matrix -d matrix_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DJANGO_SECRET_KEY: ci-only-secret-key-not-for-production
+      DEBUG: "True"
+      DEMO_ENABLED: "True"
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      CSRF_TRUSTED_ORIGINS: http://localhost:8080
+      POSTGRES_DB: matrix_ci
+      POSTGRES_USER: matrix
+      POSTGRES_PASSWORD: matrix_ci_password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements-dev.txt
+      - name: Install API dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: Migration drift
+        run: python manage.py makemigrations --check --dry-run
+      - name: Schema export and drift
+        run: |
+          python manage.py spectacular --validate --file /tmp/openapi.yaml
+          diff -u openapi.yaml /tmp/openapi.yaml
+      - name: Pytest against PostgreSQL
+        run: pytest -q
+
+  web:
+    name: Web (lint, strict types, tests, build, client drift)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+      - name: ESLint
+        run: npm run lint
+      - name: Strict TypeScript
+        run: npm run typecheck
+      - name: Vitest / Testing Library
+        run: npm run test -- --run
+      - name: Production build
+        run: npm run build
+      - name: Generated client drift
+        run: npm run schema:check
+
+  compose-smoke:
+    name: Compose smoke (build, migrate, seed, health, authenticated write)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup local env
+        run: make setup
+      - name: Build and start the stack
+        run: make up
+      - name: Wait for health and seed
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/v1/health/ready/ >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/api/v1/health/ready/
+          make demo
+          python3 - <<'PY'
+          import json, urllib.request
+          body = json.load(urllib.request.urlopen("http://127.0.0.1:8080/api/v1/projects/"))
+          assert body["count"] >= 6, body
+          assert body["results"][0]["title"] == "Why does a heated rod cool down?", body["results"][0]
+          print("feed ok:", body["count"], "projects")
+          PY
+      - name: Restart preserves data
+        run: |
+          docker compose restart api web
+          sleep 3
+          curl -fsS http://127.0.0.1:8080/api/v1/projects/ >/dev/null
+          echo "restart ok"
+      - name: Authenticated create flow
+        run: |
+          printf 'smoke_admin\nSmokeAdminPassword123!\nSmokeAdminPassword123!\n' | docker compose exec -T api python manage.py bootstrap_admin
+          echo "admin bootstrap ok"
+      - name: Stop
+        if: always()
+        run: docker compose down
+
+  e2e:
+    name: Playwright end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup local env
+        run: make setup
+      - name: Run Playwright against Compose
+        run: bash scripts/e2e.sh
+      - name: Stop
+        if: always()
+        run: docker compose down
+

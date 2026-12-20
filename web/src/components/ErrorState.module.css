@@ -1,0 +1,42 @@
+.box {
+  max-width: 620px;
+  padding: 22px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.heading {
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.message {
+  margin-bottom: 12px;
+  color: var(--secondary);
+}
+
+.requestId {
+  margin-bottom: 12px;
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  min-height: var(--touch);
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.retry:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+

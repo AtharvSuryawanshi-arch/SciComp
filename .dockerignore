@@ -1,0 +1,18 @@
+.git
+.gitignore
+.env
+.env.*
+backups
+node_modules
+web/node_modules
+web/dist
+web/coverage
+api/.pytest_cache
+api/.ruff_cache
+api/__pycache__
+**/__pycache__
+playwright-report
+test-results
+Demo files
+docs/heat-equation-example.zip
+

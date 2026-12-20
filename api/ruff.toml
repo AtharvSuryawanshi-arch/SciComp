@@ -1,0 +1,10 @@
+target-version = "py312"
+line-length = 110
+extend-exclude = ["fixtures"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+ignore = ["E501", "B904", "DJ001"]
+
+[format]
+quote-style = "double"

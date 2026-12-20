@@ -1,0 +1,3088 @@
+openapi: 3.0.3
+info:
+  title: Matrix API
+  version: 1.0.0
+  description: API for Matrix, a public library of paired scientific-computing documents.
+    All endpoints live under /api/v1 and require a trailing slash. Errors share the
+    shape {error:{code,message,fields,requestId}}.
+paths:
+  /api/v1/health/live/:
+    get:
+      operationId: health_live_retrieve
+      tags:
+      - health
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/health/ready/:
+    get:
+      operationId: health_ready_retrieve
+      tags:
+      - health
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/session/:
+    get:
+      operationId: session_retrieve
+      summary: Ensure CSRF cookie and session
+      tags:
+      - session
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPayload'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      summary: Register a member and sign in
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPayload'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      summary: Sign in with a handle and password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPayload'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: Sign out and flush the session
+      tags:
+      - auth
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '204':
+          description: Session flushed.
+  /api/v1/auth/password/:
+    post:
+      operationId: auth_password_create
+      summary: Change password and invalidate other sessions
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPayload'
+          description: ''
+  /api/v1/projects/:
+    get:
+      operationId: projects_list
+      summary: List published projects
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number starting at 1.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Case-insensitive substring search across title, summary and author
+          handle.
+      - in: query
+        name: sort
+        schema:
+          type: string
+        description: newest (default) or oldest.
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Exact tag filter.
+      tags:
+      - projects
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicCardPage'
+          description: ''
+  /api/v1/projects/{slug}/:
+    get:
+      operationId: projects_retrieve
+      summary: Read a published project
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - projects
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicDetail'
+          description: ''
+  /api/v1/tags/:
+    get:
+      operationId: tags_list
+      summary: List live tags with counts
+      tags:
+      - tags
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+          description: ''
+  /api/v1/assets/{asset_id}/:
+    get:
+      operationId: assets_retrieve
+      summary: Stream a normalized WebP asset
+      parameters:
+      - in: path
+        name: asset_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assets
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: Normalized static WebP image bytes.
+  /api/v1/me/projects/:
+    get:
+      operationId: me_projects_list
+      summary: List the current author's projects
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number starting at 1.
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerProjectPage'
+          description: ''
+    post:
+      operationId: me_projects_create
+      summary: Create a project with a complete draft bundle
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BundleUploadRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorPayload'
+          description: ''
+  /api/v1/me/projects/{project_id}/:
+    get:
+      operationId: me_projects_retrieve
+      summary: Load the editable edition (draft if present, otherwise live)
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorPayload'
+          description: ''
+    put:
+      operationId: me_projects_update
+      summary: Save a complete draft bundle, replacing the previous draft
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BundleUploadRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorPayload'
+          description: ''
+    delete:
+      operationId: me_projects_destroy
+      summary: Permanently delete a project and all image bytes
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '204':
+          description: No response body
+  /api/v1/me/projects/{project_id}/publish/:
+    post:
+      operationId: me_projects_publish_create
+      summary: Publish the saved draft
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorPayload'
+          description: ''
+  /api/v1/me/projects/{project_id}/unpublish/:
+    post:
+      operationId: me_projects_unpublish_create
+      summary: Unpublish the live edition
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorPayload'
+          description: ''
+  /api/v1/admin/users/:
+    get:
+      operationId: admin_users_retrieve
+      summary: List accounts (administrator only)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number starting at 1.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Substring search by handle.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+          description: ''
+  /api/v1/admin/users/{user_id}/:
+    delete:
+      operationId: admin_users_destroy
+      summary: Remove an account and all its projects (administrator only)
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '204':
+          description: No response body
+  /api/v1/admin/projects/:
+    get:
+      operationId: admin_projects_retrieve
+      summary: List projects (administrator only)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number starting at 1.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Substring search by title, slug or author handle.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProjectPage'
+          description: ''
+  /api/v1/admin/projects/{project_id}/:
+    delete:
+      operationId: admin_projects_destroy
+      summary: Remove any project (administrator only)
+      parameters:
+      - in: path
+        name: project_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '204':
+          description: No response body
+  /api/v1/admin/activity/:
+    get:
+      operationId: admin_activity_retrieve
+      summary: Read moderation activity (administrator only)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number starting at 1.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Substring search by action or target UUID.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                ValidationError:
+                  value:
+                    error:
+                      code: validation_error
+                      message: Validation failed.
+                      fields:
+                        metadata.title:
+                        - Ensure this field has at least 3 characters.
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Validation error
+          description: Validation error or invalid transition.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                AuthenticationRequired:
+                  value:
+                    error:
+                      code: unauthenticated
+                      message: Authentication is required.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Authentication required
+          description: Authentication required or invalid credentials.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Forbidden role, CSRF failure, or forbidden operation.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or private resource.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Conflict, invalid transition, or count mismatch.
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                StaleProjectVersion:
+                  value:
+                    error:
+                      code: stale_version
+                      message: This project changed elsewhere. Reload saved version.
+                      fields: {}
+                      requestId: 0f0c1f5b6e0d4a0f9d8c7b6a5e4d3c2b
+                  summary: Stale project version
+          description: Stale project version.
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Upload or payload too large.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unsupported media type.
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: If-Match precondition required.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Rate limited; see Retry-After.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Unexpected server error.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActivityPage'
+          description: ''
+components:
+  schemas:
+    AdminActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        actor:
+          type: string
+          format: uuid
+        actorUsername:
+          type: string
+        action:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        affectedProjectCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor
+      - actorUsername
+      - affectedProjectCount
+      - createdAt
+      - id
+      - reason
+      - targetId
+      - targetType
+    AdminActivityPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminActivity'
+      required:
+      - count
+      - page
+      - pageSize
+      - results
+    AdminProject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        author:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - author
+      - id
+      - slug
+      - status
+      - title
+      - updatedAt
+      - version
+    AdminProjectPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminProject'
+      required:
+      - count
+      - page
+      - pageSize
+      - results
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        joinedAt:
+          type: string
+          format: date-time
+        projectCount:
+          type: integer
+      required:
+      - id
+      - joinedAt
+      - projectCount
+      - role
+      - username
+    AdminUserPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+      required:
+      - count
+      - page
+      - pageSize
+      - results
+    AssetDescriptor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        url:
+          type: string
+          readOnly: true
+        width:
+          type: integer
+        height:
+          type: integer
+        alt:
+          type: string
+        byteSize:
+          type: integer
+      required:
+      - alt
+      - byteSize
+      - height
+      - id
+      - name
+      - url
+      - width
+    BundleUploadRequest:
+      type: object
+      description: Schema-only description of the multipart save payload.
+      properties:
+        metadata:
+          type: string
+          minLength: 1
+          description: JSON string with title, summary, tags, githubUrl, explanationAssisted,
+            coverAlt, bannerAlt and retained {cover,banner,figures}.
+        cover:
+          type: string
+          format: binary
+          description: New cover image (PNG/JPEG/WebP).
+        banner:
+          type: string
+          format: binary
+          description: New banner image (PNG/JPEG/WebP).
+        explanation:
+          type: string
+          format: binary
+          description: Explanation Markdown (.md).
+        original:
+          type: string
+          format: binary
+          description: Original Markdown (.md).
+        figures:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: Zero to twelve figure images (repeat field).
+      required:
+      - metadata
+    EditorPayload:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        firstPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        githubUrl:
+          type: string
+          nullable: true
+        cover:
+          $ref: '#/components/schemas/AssetDescriptor'
+        banner:
+          $ref: '#/components/schemas/AssetDescriptor'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDescriptor'
+        explanation:
+          type: string
+        original:
+          type: string
+        explanationAssisted:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        updatedAt:
+          type: string
+          format: date-time
+        hasLive:
+          type: boolean
+        hasDraft:
+          type: boolean
+        editionId:
+          type: string
+          format: uuid
+      required:
+      - author
+      - banner
+      - cover
+      - editionId
+      - explanation
+      - explanationAssisted
+      - figures
+      - firstPublishedAt
+      - githubUrl
+      - hasDraft
+      - hasLive
+      - id
+      - lastPublishedAt
+      - original
+      - slug
+      - status
+      - summary
+      - tags
+      - title
+      - updatedAt
+      - version
+    ErrorDetail:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        requestId:
+          type: string
+          nullable: true
+      required:
+      - code
+      - fields
+      - message
+      - requestId
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      required:
+      - error
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    LoginRequest:
+      type: object
+      description: Reject unknown fields instead of silently ignoring them.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 30
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+      required:
+      - password
+      - username
+    OwnerProjectList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - slug
+      - status
+      - title
+      - updatedAt
+      - version
+    OwnerProjectPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerProjectList'
+        usageBytes:
+          type: integer
+      required:
+      - count
+      - page
+      - pageSize
+      - results
+      - usageBytes
+    PasswordChangeRequest:
+      type: object
+      description: Reject unknown fields instead of silently ignoring them.
+      properties:
+        currentPassword:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        newPassword:
+          type: string
+          writeOnly: true
+          minLength: 12
+          maxLength: 128
+        newPasswordConfirm:
+          type: string
+          writeOnly: true
+          minLength: 12
+          maxLength: 128
+      required:
+      - currentPassword
+      - newPassword
+      - newPasswordConfirm
+    PublicCard:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        firstPublishedAt:
+          type: string
+          format: date-time
+        lastPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        githubUrl:
+          type: string
+          nullable: true
+        cover:
+          $ref: '#/components/schemas/AssetDescriptor'
+      required:
+      - author
+      - cover
+      - firstPublishedAt
+      - githubUrl
+      - lastPublishedAt
+      - slug
+      - summary
+      - tags
+      - title
+    PublicCardPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicCard'
+      required:
+      - count
+      - page
+      - pageSize
+      - results
+    PublicDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        firstPublishedAt:
+          type: string
+          format: date-time
+        lastPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        githubUrl:
+          type: string
+          nullable: true
+        cover:
+          $ref: '#/components/schemas/AssetDescriptor'
+        banner:
+          $ref: '#/components/schemas/AssetDescriptor'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDescriptor'
+        explanation:
+          type: string
+        original:
+          type: string
+        explanationAssisted:
+          type: boolean
+      required:
+      - author
+      - banner
+      - cover
+      - explanation
+      - explanationAssisted
+      - figures
+      - firstPublishedAt
+      - githubUrl
+      - lastPublishedAt
+      - original
+      - slug
+      - summary
+      - tags
+      - title
+    RegisterRequest:
+      type: object
+      description: Reject unknown fields instead of silently ignoring them.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 30
+        password:
+          type: string
+          writeOnly: true
+          minLength: 12
+          maxLength: 128
+        passwordConfirm:
+          type: string
+          writeOnly: true
+          minLength: 12
+          maxLength: 128
+      required:
+      - password
+      - passwordConfirm
+      - username
+    RoleEnum:
+      enum:
+      - member
+      - admin
+      type: string
+      description: |-
+        * `member` - member
+        * `admin` - admin
+    SessionPayload:
+      type: object
+      properties:
+        user:
+          allOf:
+          - $ref: '#/components/schemas/SessionUser'
+          nullable: true
+        csrfToken:
+          type: string
+      required:
+      - csrfToken
+      - user
+    SessionUser:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - id
+      - role
+      - username
+    StatusEnum:
+      enum:
+      - draft
+      - published
+      - changes
+      - unpublished
+      type: string
+      description: |-
+        * `draft` - draft
+        * `published` - published
+        * `changes` - changes
+        * `unpublished` - unpublished
+    Tag:
+      type: object
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - tag
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: matrix_sessionid
+      description: Django session cookie. Unsafe requests also need X-CSRFToken.
