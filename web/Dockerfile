@@ -27,11 +27,14 @@ RUN npm run build
 
 FROM nginx:1.27-alpine AS prod
 
-RUN rm -f /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets
-COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
+RUN rm -f /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets /etc/nginx/templates
+COPY deploy/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY deploy/nginx/proxy.inc /etc/nginx/snippets/matrix-proxy.inc
 COPY deploy/nginx/security-headers.inc /etc/nginx/snippets/matrix-security-headers.conf
 COPY deploy/nginx/realip.conf /etc/nginx/snippets/matrix-realip.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
+
+ENV PORT=80
+ENV API_UPSTREAM=api:8000
 
 EXPOSE 80
