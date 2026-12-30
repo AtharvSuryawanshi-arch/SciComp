@@ -328,3 +328,4 @@ Railway’s Free plan fits this repository as one project with three services (`
 - **Migration drift:** run `docker compose exec api python manage.py makemigrations` only if you are intentionally changing models; CI and `make check` fail on uncommitted model changes.
 - **Restore conflicts:** the restore script refuses to overwrite any existing database. Pick a fresh `RESTORE_DB`; after key rotation you must keep the old key to decrypt old backups.
 - **Password/account recovery:** use the documented operator recovery after identity verification; do not add an unverified email reset.
+# SciComp
